@@ -62,6 +62,11 @@ module.exports = async function handler(req,res){
         let cleaned = s
           .replace(/\b(?:Affini\s+Gaazeexa|AFFINI\s+GAAZEEXI|Web address:)\b.*$/i, "")
           .replace(/\[Download to read ad-free\][^\n]*/gi, "")
+          .replace(/[#*_`]+/g, "")
+          // Gazette pages place Sidaamu Afoo and Amharic in two columns.
+          // Keep the Sidaamu Afoo text only so the reader is never mixed.
+          .replace(/[\u1200-\u137F]/g, " ")
+          .replace(/\s{2,}/g, " ")
           .trim();
         if (!cleaned) continue;
 
