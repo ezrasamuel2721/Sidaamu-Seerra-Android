@@ -1,4 +1,5 @@
-export default async function handler(req,res){
+async function handler(req,res){
+
   try{
     const raw=req.query?.url;
     if(!raw)return res.status(400).send("Missing url");
@@ -33,3 +34,4 @@ export default async function handler(req,res){
     return res.status(200).send(text);
   }catch(e){return res.status(500).send("Legal document could not be loaded");}
 }
+module.exports = handler;
