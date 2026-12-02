@@ -78,6 +78,11 @@ module.exports = async function handler(req,res){
         // Remove repeated Scribd page labels but keep legal article/page numbers.
         if (/^Affini Gaazeexa Kiiro \d+\b/i.test(cleaned)) continue;
         if (/^Mittu Waagi\b/i.test(cleaned)) continue;
+        if (/^SIDAAMA NATIONAL REGIONAL STATE AFFINI GAZETA$/i.test(cleaned)) continue;
+        if (/^Web address:/i.test(cleaned)) continue;
+        if (/^\d{1,3}$/.test(cleaned)) continue;
+        if (/^\/\s*\/$/.test(cleaned)) continue;
+        if (/^[—-]$/.test(cleaned)) continue;
 
         out.push(cleaned);
       }
