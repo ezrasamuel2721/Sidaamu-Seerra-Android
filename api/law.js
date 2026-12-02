@@ -15,12 +15,10 @@ module.exports = async function handler(req,res){
     function cleanDocument(body) {
       let text = body.replace(/\r/g, "").trim();
 
-      // Jina's Scribd extraction contains a large amount of website chrome.
-      // Start at the actual proclamation heading so only the legal document remains.
       if (source.hostname === "www.scribd.com") {
         const m = text.match(/(?:LALLAWU|Lallawu)\s+Kiiro\s+\d+\s*\/\s*\d+/i);
         if (m && m.index != null) text = text.slice(m.index);
-        else if (source.pathname.includes("818031933")) {
+        else {
           const idx = text.indexOf("SIDAAMU DAGOOMU QOQQOWI MOOTIMMA");
           if (idx >= 0) text = text.slice(idx);
         }
@@ -37,6 +35,7 @@ module.exports = async function handler(req,res){
           if (out.length && out[out.length - 1] !== "") out.push("");
           continue;
         }
+
         if (/^!\[[^\]]*\]\([^)]*\)\s*$/i.test(s)) continue;
         if (/^\[[^\]]+\]\([^)]*\)\s*$/i.test(s)) continue;
         if (/^https?:\/\/\S+$/i.test(s)) continue;
@@ -52,15 +51,38 @@ module.exports = async function handler(req,res){
         if (/^\d+ ratings?\b/i.test(s)) continue;
         if (/^\d+ views? \d+ pages?$/i.test(s)) continue;
         if (/^Title:\s*/i.test(s) || /^URL Source:/i.test(s) || /^Final URL:/i.test(s) || /^Published Time:/i.test(s) || /^Number of Pages:/i.test(s)) continue;
-        out.push(line);
+
+        // Scribd/PDF extraction frequently returns the Amharic column separately.
+        // Sidaamu Seerra is a Sidaamu Afoo library, so keep Latin-script legal text
+        // and discard Ethiopic-only column text while preserving mixed lines.
+        const latin = (s.match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g) || []).length;
+        const ethiopic = (s.match(/[\u1200-\u137F]/g) || []).length;
+        if (ethiopic > 0 && latin === 0) continue;
+
+        let cleaned = s
+          .replace(/\b(?:Affini\s+Gaazeexa|AFFINI\s+GAAZEEXI|Web address:)\b.*$/i, "")
+          .replace(/\[Download to read ad-free\][^\n]*/gi, "")
+          .trim();
+        if (!cleaned) continue;
+
+        // Remove repeated Scribd page labels but keep legal article/page numbers.
+        if (/^Affini Gaazeexa Kiiro \d+\b/i.test(cleaned)) continue;
+        if (/^Mittu Waagi\b/i.test(cleaned)) continue;
+
+        out.push(cleaned);
       }
+
+      // Collapse extraction artifacts without rewriting the legal wording.
       return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
     }
 
     for (const target of targets) {
       try {
         const response = await fetch(target, {
-          headers: {"User-Agent":"Mozilla/5.0 Sidaamu-Seerra/1.0","Accept":"text/plain,text/html;q=0.9,*/*;q=0.8"},
+          headers: {
+            "User-Agent":"Mozilla/5.0 Sidaamu-Seerra/1.0",
+            "Accept":"text/plain,text/html;q=0.9,*/*;q=0.8"
+          },
           signal: AbortSignal.timeout(20000)
         });
         if (response.ok) {
@@ -74,6 +96,7 @@ module.exports = async function handler(req,res){
         }
       } catch (_) {}
     }
+
     return res.status(502).send("Legal document source unavailable");
   } catch (_) {
     return res.status(500).send("Legal document could not be loaded");
