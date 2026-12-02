@@ -19,7 +19,14 @@ module.exports = async function handler(req,res){
       // Start at the actual proclamation heading so only the legal document remains.
       if (source.hostname === "www.scribd.com") {
         const m = text.match(/(?:LALLAWU|Lallawu)\s+Kiiro\s+\d+\s*\/\s*\d+/i);
-        if (m && m.index != null) text = text.slice(m.index);\n        else if (source.pathname.includes("818031933")) {\n          const idx = text.indexOf("Seejjote Mini Lallawa");\n          if (idx >= 0) {\n            const start = Math.max(0, text.lastIndexOf("\\n", Math.max(0, idx - 220)));\n            text = text.slice(start + 1);\n          }\n        }
+        if (m && m.index != null) text = text.slice(m.index);
+        else if (source.pathname.includes("818031933")) {
+          const idx = text.indexOf("Seejjote Mini Lallawa");
+          if (idx >= 0) {
+            const start = Math.max(0, text.lastIndexOf("\\n", Math.max(0, idx - 220)));
+            text = text.slice(start + 1);
+          }
+        }
       } else {
         const m = text.match(/Markdown Content:\s*/i);
         if (m && m.index != null) text = text.slice(m.index + m[0].length);
