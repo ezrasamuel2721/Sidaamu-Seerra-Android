@@ -62,10 +62,15 @@ module.exports = async function handler(req,res){
         let cleaned = s
           .replace(/\b(?:Affini\s+Gaazeexa|AFFINI\s+GAAZEEXI|Web address:)\b.*$/i, "")
           .replace(/\[Download to read ad-free\][^\n]*/gi, "")
-          .replace(/[#*_`]+/g, "")
+          .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+          .replace(/https?:\/\/\S+/gi, "")
+          .replace(/[#*_`>]+/g, "")
           // Gazette pages place Sidaamu Afoo and Amharic in two columns.
           // Keep the Sidaamu Afoo text only so the reader is never mixed.
           .replace(/[\u1200-\u137F]/g, " ")
+          // Jina/Scribd OCR sometimes inserts spaces between individual
+          // Latin letters. Join those runs without changing the wording.
+          .replace(/\b(?:[A-Za-zÀ-ÖØ-öø-ÿ]\s+){2,}[A-Za-zÀ-ÖØ-öø-ÿ]\b/g, m => m.replace(/\s+/g, ""))
           .replace(/\s{2,}/g, " ")
           .trim();
         if (!cleaned) continue;
