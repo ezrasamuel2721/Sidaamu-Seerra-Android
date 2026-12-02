@@ -21,11 +21,8 @@ module.exports = async function handler(req,res){
         const m = text.match(/(?:LALLAWU|Lallawu)\s+Kiiro\s+\d+\s*\/\s*\d+/i);
         if (m && m.index != null) text = text.slice(m.index);
         else if (source.pathname.includes("818031933")) {
-          const idx = text.indexOf("Seejjote Mini Lallawa");
-          if (idx >= 0) {
-            const start = Math.max(0, text.lastIndexOf("\\n", Math.max(0, idx - 220)));
-            text = text.slice(start + 1);
-          }
+          const idx = text.indexOf("SIDAAMU DAGOOMU QOQQOWI MOOTIMMA");
+          if (idx >= 0) text = text.slice(idx);
         }
       } else {
         const m = text.match(/Markdown Content:\s*/i);
