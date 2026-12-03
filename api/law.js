@@ -103,7 +103,9 @@ module.exports = async function handler(req,res){
         if (response.ok) {
           const body = await response.text();
           const cleaned = cleanDocument(body);
-          if (cleaned.length > 500) {
+          const words = cleaned.split(/\s+/).filter(Boolean);
+          const latinRatio = latin / Math.max(1, latin + ethiopic);
+          if (words.length >= 80 && latinRatio > 0.45 && !/^(This website|Document Information|Uploaded by|You are on page)/i.test(cleaned)) {
             res.setHeader("Content-Type","text/plain; charset=utf-8");
             res.setHeader("Cache-Control","public, max-age=3600, s-maxage=86400");
             return res.status(200).send(cleaned);
